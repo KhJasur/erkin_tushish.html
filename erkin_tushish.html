@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erkin Tushish — Virtual Laboratoriya</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap');
+:root {
+  --bg: #0a0e1a; --panel: #111827; --border: #1e2d45;
+  --accent: #00d4ff; --accent3: #7fff6b; --text: #e2e8f0; --muted: #64748b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; min-height:100vh; overflow-x:hidden; }
+header { padding:14px 28px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:14px; background:linear-gradient(90deg,#0a0e1a,#0d1528); }
+.badge { background:var(--accent); color:#000; font-family:'Space Mono',monospace; font-size:10px; font-weight:700; padding:3px 8px; letter-spacing:2px; border-radius:2px; }
+header h1 { font-size:18px; font-weight:800; color:#fff; }
+header h1 span { color:var(--accent); }
+.sub { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-left:auto; }
+.layout { display:grid; grid-template-columns:300px 1fr 270px; height:calc(100vh - 53px); }
+.left { background:var(--panel); border-right:1px solid var(--border); padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+.stitle { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:3px; color:var(--accent); text-transform:uppercase; margin-bottom:2px; }
+.cg { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:12px; }
+.cg label { display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:8px; }
+.vb { font-family:'Space Mono',monospace; font-size:12px; color:var(--accent); background:rgba(0,212,255,0.1); padding:2px 8px; border-radius:4px; min-width:72px; text-align:center; }
+input[type=range] { width:100%; -webkit-appearance:none; height:5px; background:var(--border); border-radius:3px; outline:none; cursor:pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; background:var(--accent); border-radius:50%; cursor:pointer; box-shadow:0 0 12px rgba(0,212,255,0.8); }
+.rg { display:flex; gap:6px; flex-wrap:wrap; }
+.rb { background:rgba(255,255,255,0.05); border:1px solid var(--border); color:var(--muted); padding:5px 10px; border-radius:6px; font-size:11px; font-family:'Space Mono',monospace; cursor:pointer; transition:all 0.2s; user-select:none; }
+.rb.on { background:rgba(0,212,255,0.15); border-color:var(--accent); color:var(--accent); }
+.fbox { background:rgba(0,212,255,0.05); border:1px solid rgba(0,212,255,0.2); border-radius:8px; padding:12px; }
+.fr { display:flex; gap:8px; margin-bottom:6px; font-family:'Space Mono',monospace; font-size:11px; }
+.fr:last-child { margin-bottom:0; }
+.fl { color:var(--muted); min-width:20px; }
+.fe { color:var(--accent3); }
+.btn { width:100%; padding:14px; border:none; border-radius:8px; font-family:'Syne',sans-serif; font-weight:700; font-size:15px; cursor:pointer; transition:all 0.2s; }
+#startBtn { background:linear-gradient(135deg,#00d4ff,#0099cc); color:#000; }
+#startBtn:hover { transform:translateY(-1px); box-shadow:0 6px 24px rgba(0,212,255,0.5); }
+#resetBtn { background:rgba(255,255,255,0.07); color:var(--text); border:1px solid var(--border); margin-top:8px; font-size:13px; }
+#resetBtn:hover { background:rgba(255,255,255,0.13); }
+.nt { width:100%; border-collapse:collapse; font-family:'Space Mono',monospace; font-size:10px; }
+.nt th { color:var(--accent); font-size:9px; letter-spacing:1px; border-bottom:1px solid var(--border); padding:5px 3px; text-align:left; }
+.nt td { padding:4px 3px; border-bottom:1px solid rgba(255,255,255,0.04); }
+.nt tr:last-child td { border-bottom:none; }
+.center { position:relative; overflow:hidden; background:var(--bg); }
+#cv { position:absolute; top:0; left:0; width:100%; height:100%; }
+.tdisp { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.8); border:1px solid var(--border); padding:6px 20px; border-radius:20px; font-family:'Space Mono',monospace; font-size:13px; color:var(--accent); backdrop-filter:blur(8px); white-space:nowrap; z-index:10; pointer-events:none; }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent3); margin-right:6px; animation:bl 1s infinite; vertical-align:middle; }
+.dot.off { background:var(--muted); animation:none; }
+@keyframes bl { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.right { background:var(--panel); border-left:1px solid var(--border); padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+.rc { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:12px; }
+.rc.hi { border-color:rgba(0,212,255,0.3); background:rgba(0,212,255,0.06); }
+.rl { font-family:'Space Mono',monospace; font-size:9px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; }
+.rv { font-size:26px; font-weight:800; color:#fff; line-height:1; }
+.ru { font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); margin-top:3px; }
+.gt { font-family:'Space Mono',monospace; font-size:9px; color:var(--muted); margin-bottom:4px; letter-spacing:1px; }
+.gb { background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:8px; padding:8px; }
+.gb canvas { display:block; border-radius:4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">LAB</div>
+  <h1>Erkin <span>Tushish</span> — Virtual Laboratoriya</h1>
+  <div class="sub">FIZIKA · MEXANIKA</div>
+</header>
+<div class="layout">
+  <div class="left">
+    <div class="stitle">Boshlang'ich shartlar</div>
+    <div class="cg">
+      <label>Boshlang'ich tezlik (v₀) <span class="vb" id="dv0">0 m/s</span></label>
+      <input type="range" id="sv0" min="0" max="30" step="0.5" value="0">
+    </div>
+    <div class="cg">
+      <label>Balandlik (h) <span class="vb" id="dh">50 m</span></label>
+      <input type="range" id="sh" min="10" max="200" step="5" value="50">
+    </div>
+    <div class="cg">
+      <label>Gravitatsiya (g) <span class="vb" id="dg">9.8 m/s²</span></label>
+      <div class="rg">
+        <div class="rb on" data-g="9.8">Yer (9.8)</div>
+        <div class="rb" data-g="1.6">Oy (1.6)</div>
+        <div class="rb" data-g="3.7">Mars (3.7)</div>
+        <div class="rb" data-g="24.8">Yupiter (24.8)</div>
+      </div>
+    </div>
+    <div>
+      <div class="stitle">Formulalar</div>
+      <div class="fbox">
+        <div class="fr"><span class="fl">h</span><span class="fe">= v₀t + gt²/2</span></div>
+        <div class="fr"><span class="fl">v</span><span class="fe">= v₀ + gt</span></div>
+        <div class="fr"><span class="fl">v²</span><span class="fe">= v₀² + 2gh</span></div>
+        <div class="fr"><span class="fl">Δxₙ</span><span class="fe">= g/2·(2n−1)</span></div>
+      </div>
+    </div>
+    <button class="btn" id="startBtn">▶ BOSHLASH</button>
+    <button class="btn" id="resetBtn">↺ QAYTA BOSHLASH</button>
+    <div>
+      <div class="stitle">Har soniyadagi yo'l</div>
+      <div class="cg" style="padding:10px">
+        <table class="nt">
+          <thead><tr><th>n (s)</th><th>Δxₙ (m)</th><th>Jami (m)</th></tr></thead>
+          <tbody id="ntb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="center">
+    <canvas id="cv"></canvas>
+    <div class="tdisp"><span class="dot off" id="dot"></span><span id="tt">t = 0.00 s</span></div>
+  </div>
+  <div class="right">
+    <div class="stitle">Natijalar</div>
+    <div class="rc hi"><div class="rl">Joriy tezlik</div><div class="rv" id="rV">0.00</div><div class="ru">m/s</div></div>
+    <div class="rc"><div class="rl">Bosib o'tilgan yo'l</div><div class="rv" id="rD">0.00</div><div class="ru">m</div></div>
+    <div class="rc"><div class="rl">Tushish vaqti (hisob)</div><div class="rv" id="rT">—</div><div class="ru">s</div></div>
+    <div class="rc"><div class="rl">Oxirgi tezlik (hisob)</div><div class="rv" id="rVM">—</div><div class="ru">m/s</div></div>
+    <div><div class="gt">TEZLIK — VAQT v(t)</div><div class="gb"><canvas id="vg" width="230" height="120"></canvas></div></div>
+    <div><div class="gt">YO'L — VAQT h(t)</div><div class="gb"><canvas id="hg" width="230" height="120"></canvas></div></div>
+  </div>
+</div>
+<script>
+var G=9.8, V0=0, H=50;
+var simT=0, running=false, rafId=null, prevTS=null;
+var vArr=[], hArr=[];
+
+var cv=document.getElementById('cv');
+var ctx=cv.getContext('2d');
+var vgc=document.getElementById('vg').getContext('2d');
+var hgc=document.getElementById('hg').getContext('2d');
+
+function resize(){
+  cv.width=cv.offsetWidth;
+  cv.height=cv.offsetHeight;
+}
+resize();
+window.addEventListener('resize',function(){ resize(); if(!running) drawScene(0,V0); });
+
+// Controls
+document.getElementById('sv0').oninput=function(){
+  V0=parseFloat(this.value);
+  document.getElementById('dv0').textContent=V0+' m/s';
+  if(!running){calcInfo();buildTable();}
+};
+document.getElementById('sh').oninput=function(){
+  H=parseFloat(this.value);
+  document.getElementById('dh').textContent=H+' m';
+  if(!running){calcInfo();buildTable();drawScene(0,V0);}
+};
+document.querySelectorAll('.rb').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.rb').forEach(function(x){x.classList.remove('on');});
+    this.classList.add('on');
+    G=parseFloat(this.getAttribute('data-g'));
+    document.getElementById('dg').textContent=G+' m/s²';
+    if(!running){calcInfo();buildTable();}
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click',function(){
+  if(!running) startSim();
+});
+document.getElementById('resetBtn').addEventListener('click',function(){
+  doReset();
+});
+
+function calcInfo(){
+  var disc=V0*V0+2*G*H;
+  var tf=(-V0+Math.sqrt(disc))/G;
+  document.getElementById('rT').textContent=tf.toFixed(2);
+  document.getElementById('rVM').textContent=Math.sqrt(disc).toFixed(2);
+}
+function buildTable(){
+  var tb=document.getElementById('ntb'); tb.innerHTML='';
+  var disc=V0*V0+2*G*H;
+  var tf=(-V0+Math.sqrt(disc))/G;
+  var mn=Math.min(Math.ceil(tf)+1,12);
+  for(var n=1;n<=mn;n++){
+    var dx=V0+G/2*(2*n-1);
+    var cum=V0*n+G/2*n*n;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+n+'</td><td>'+dx.toFixed(2)+'</td><td>'+Math.min(cum,H).toFixed(2)+'</td>';
+    tb.appendChild(tr);
+  }
+}
+
+function startSim(){
+  doReset();
+  running=true;
+  document.getElementById('dot').classList.remove('off');
+  document.getElementById('startBtn').textContent='⏸ ISHLAYAPTI...';
+  prevTS=null;
+  rafId=requestAnimationFrame(tick);
+}
+function stopSim(){
+  running=false;
+  if(rafId){cancelAnimationFrame(rafId);rafId=null;}
+}
+function doReset(){
+  stopSim();
+  simT=0; vArr=[]; hArr=[];
+  document.getElementById('dot').classList.add('off');
+  document.getElementById('tt').textContent='t = 0.00 s';
+  document.getElementById('startBtn').textContent='▶ BOSHLASH';
+  document.getElementById('rV').textContent=V0.toFixed(2);
+  document.getElementById('rD').textContent='0.00';
+  drawScene(0,V0);
+  drawGraphs();
+}
+
+function tick(ts){
+  if(prevTS===null){prevTS=ts;}
+  var dt=(ts-prevTS)/1000;
+  prevTS=ts;
+  if(dt>0.05)dt=0.05;
+  simT+=dt;
+  var d=V0*simT+0.5*G*simT*simT;
+  var v=V0+G*simT;
+  if(d>=H){
+    d=H; v=Math.sqrt(V0*V0+2*G*H);
+    vArr.push({t:simT,v:v}); hArr.push({t:simT,h:d});
+    drawScene(d,v); updDisp(simT,v,d); drawGraphs();
+    stopSim();
+    document.getElementById('dot').classList.add('off');
+    document.getElementById('startBtn').textContent='▶ BOSHLASH';
+    return;
+  }
+  vArr.push({t:simT,v:v}); hArr.push({t:simT,h:d});
+  drawScene(d,v); updDisp(simT,v,d); drawGraphs();
+  rafId=requestAnimationFrame(tick);
+}
+
+function updDisp(t,v,d){
+  document.getElementById('tt').textContent='t = '+t.toFixed(2)+' s';
+  document.getElementById('rV').textContent=v.toFixed(2);
+  document.getElementById('rD').textContent=d.toFixed(2);
+}
+
+function drawScene(dist,vel){
+  var W=cv.width, Hc=cv.height;
+  ctx.clearRect(0,0,W,Hc);
+  ctx.fillStyle='#0a0e1a'; ctx.fillRect(0,0,W,Hc);
+  // grid
+  ctx.strokeStyle='rgba(0,212,255,0.05)'; ctx.lineWidth=1;
+  for(var x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,Hc);ctx.stroke();}
+  for(var y=0;y<Hc;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  var mg=55, simH=Hc-mg*2, cx2=W/2;
+  var pxM=Math.min(simH/H,5.5);
+  var topY=mg, gndY=mg+H*pxM;
+
+  // ground
+  ctx.fillStyle='rgba(0,212,255,0.2)'; ctx.fillRect(cx2-90,gndY,180,3);
+  ctx.fillStyle='rgba(0,212,255,0.5)'; ctx.fillRect(cx2-90,gndY,180,1);
+  ctx.font='11px monospace'; ctx.fillStyle='#64748b'; ctx.textAlign='center';
+  ctx.fillText('yer (earth)',cx2,gndY+20);
+
+  // ruler
+  var rx=cx2-100;
+  ctx.strokeStyle='rgba(0,212,255,0.25)'; ctx.lineWidth=1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(rx,topY);ctx.lineTo(rx,gndY);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // markers
+  var h1=G/2;
+  [1,3,5,7].forEach(function(m){
+    var md=h1*m;
+    if(md<=H){
+      var my=topY+md*pxM;
+      ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.setLineDash([2,4]);
+      ctx.beginPath();ctx.moveTo(rx-8,my);ctx.lineTo(rx+8,my);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='rgba(0,212,255,0.65)'; ctx.font='10px monospace'; ctx.textAlign='right';
+      ctx.fillText(m+'h\u2081',rx-12,my+4);
+    }
+  });
+
+  // top line
+  ctx.strokeStyle='rgba(0,212,255,0.3)'; ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx2-80,topY);ctx.lineTo(cx2+80,topY);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,212,255,0.6)'; ctx.font='10px monospace'; ctx.textAlign='left';
+  ctx.fillText('h='+H+'m',cx2+90,topY+4);
+
+  // trace
+  if(hArr.length>1){
+    ctx.strokeStyle='rgba(255,107,53,0.35)'; ctx.lineWidth=2; ctx.setLineDash([3,4]);
+    ctx.beginPath();
+    hArr.forEach(function(p,i){
+      var py=topY+Math.min(p.h,H)*pxM;
+      if(i===0)ctx.moveTo(cx2,py); else ctx.lineTo(cx2,py);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // ball
+  var bY=topY+Math.min(dist,H)*pxM, br=14;
+  var grd=ctx.createRadialGradient(cx2,bY,0,cx2,bY,br*3);
+  grd.addColorStop(0,'rgba(255,107,53,0.45)'); grd.addColorStop(1,'rgba(255,107,53,0)');
+  ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(cx2,bY,br*3,0,Math.PI*2); ctx.fill();
+  var bg=ctx.createRadialGradient(cx2-4,bY-4,2,cx2,bY,br);
+  bg.addColorStop(0,'#ffcc88'); bg.addColorStop(0.5,'#ff6b35'); bg.addColorStop(1,'#bb2200');
+  ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(cx2,bY,br,0,Math.PI*2); ctx.fill();
+
+  // velocity arrow
+  if(vel>0.5&&dist<H){
+    var aLen=Math.min(vel*3,85), ax=cx2+br+10;
+    ctx.strokeStyle='#7fff6b'; ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(ax,bY);ctx.lineTo(ax,bY+aLen);ctx.stroke();
+    ctx.fillStyle='#7fff6b';
+    ctx.beginPath();ctx.moveTo(ax,bY+aLen+10);ctx.lineTo(ax-6,bY+aLen);ctx.lineTo(ax+6,bY+aLen);ctx.closePath();ctx.fill();
+    ctx.font='10px monospace'; ctx.fillStyle='#7fff6b'; ctx.textAlign='left';
+    ctx.fillText('v='+vel.toFixed(1)+'m/s',ax+12,bY+aLen/2+4);
+  }
+  // impact
+  if(dist>=H-0.1&&dist>0){
+    ctx.fillStyle='rgba(255,107,53,0.3)';
+    ctx.beginPath();ctx.ellipse(cx2,gndY+3,50,10,0,0,Math.PI*2);ctx.fill();
+  }
+}
+
+function drawGraphs(){
+  oneGraph(vgc,230,120,vArr,'v','#00d4ff');
+  oneGraph(hgc,230,120,hArr,'h','#ff6b35');
+}
+function oneGraph(gc,W,H,data,key,color){
+  gc.clearRect(0,0,W,H);
+  gc.fillStyle='#0a0e1a'; gc.fillRect(0,0,W,H);
+  var pl=34,pr=8,pt=8,pb=22, gw=W-pl-pr, gh=H-pt-pb;
+  gc.strokeStyle='rgba(255,255,255,0.18)'; gc.lineWidth=1;
+  gc.beginPath();gc.moveTo(pl,pt);gc.lineTo(pl,pt+gh);gc.lineTo(pl+gw,pt+gh);gc.stroke();
+  if(data.length<2)return;
+  var maxT=data[data.length-1].t, maxV=0;
+  data.forEach(function(d){if(d[key]>maxV)maxV=d[key];});
+  if(maxV===0)maxV=1;
+  gc.font='8px monospace';
+  for(var i=1;i<=3;i++){
+    var yy=pt+gh-(i/3)*gh;
+    gc.strokeStyle='rgba(255,255,255,0.05)'; gc.lineWidth=1;
+    gc.beginPath();gc.moveTo(pl,yy);gc.lineTo(pl+gw,yy);gc.stroke();
+    gc.fillStyle='#64748b'; gc.textAlign='right';
+    gc.fillText((maxV*i/3).toFixed(0),pl-2,yy+3);
+  }
+  // fill
+  gc.globalAlpha=0.2; gc.fillStyle=color;
+  gc.beginPath();
+  data.forEach(function(d,i){
+    var x=pl+(d.t/maxT)*gw, y=pt+gh-(d[key]/maxV)*gh;
+    if(i===0)gc.moveTo(x,y); else gc.lineTo(x,y);
+  });
+  gc.lineTo(pl+(data[data.length-1].t/maxT)*gw,pt+gh);
+  gc.lineTo(pl,pt+gh); gc.closePath(); gc.fill(); gc.globalAlpha=1;
+  // line
+  gc.strokeStyle=color; gc.lineWidth=2;
+  gc.shadowBlur=5; gc.shadowColor=color;
+  gc.beginPath();
+  data.forEach(function(d,i){
+    var x=pl+(d.t/maxT)*gw, y=pt+gh-(d[key]/maxV)*gh;
+    if(i===0)gc.moveTo(x,y); else gc.lineTo(x,y);
+  });
+  gc.stroke(); gc.shadowBlur=0;
+  gc.fillStyle='#64748b'; gc.font='8px monospace'; gc.textAlign='center';
+  gc.fillText('t (s)',pl+gw/2,H-4);
+}
+
+// Boot
+calcInfo(); buildTable(); drawScene(0,V0); drawGraphs();
+</script>
+</body>
+</html>
